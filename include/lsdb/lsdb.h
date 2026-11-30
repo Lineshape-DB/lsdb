@@ -24,7 +24,7 @@
 #define LSDB_H
 
 #define LSDB_VERSION_MAJOR   1
-#define LSDB_VERSION_MINOR   0
+#define LSDB_VERSION_MINOR   1
 #define LSDB_VERSION_NANO    0
 
 #define LSDB_SUCCESS    0
