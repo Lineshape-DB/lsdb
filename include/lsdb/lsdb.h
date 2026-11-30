@@ -1,7 +1,7 @@
 /*
  * This file is part of the LSDB library & utilities.
  *
- * Copyright (C) 2025 Weizmann Institute of Science
+ * Copyright (C) 2025,2026 Weizmann Institute of Science
  *
  * Author: Evgeny Stambulchik
  *
@@ -33,7 +33,8 @@
 typedef enum {
     LSDB_ACCESS_RO,
     LSDB_ACCESS_RW,
-    LSDB_ACCESS_INIT
+    LSDB_ACCESS_INIT,
+    LSDB_ACCESS_MEM
 } lsdb_access_t;
 
 typedef enum {

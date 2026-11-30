@@ -1,7 +1,7 @@
 /*
  * This file is part of the LSDB library & utilities.
  *
- * Copyright (C) 2025 Weizmann Institute of Science
+ * Copyright (C) 2025,2026 Weizmann Institute of Science
  *
  * Author: Evgeny Stambulchik
  *
@@ -134,6 +134,57 @@ lsdb_t *lsdb_open(const char *fname, lsdb_access_t access)
             fname, sqlite3_errmsg(lsdb->db));
         lsdb_close(lsdb);
         return NULL;
+    }
+
+    if (access == LSDB_ACCESS_MEM) {
+        sqlite3 *mem = NULL;
+        sqlite3_backup *backup;
+        int finish_rc;
+
+        /* Create an in-memory database */
+        rc = sqlite3_open(":memory:", &mem);
+        if (rc != SQLITE_OK) {
+            lsdb_errmsg(lsdb, "Cannot open memory database: %s\n",
+                fname, sqlite3_errmsg(mem));
+            sqlite3_close(mem);
+            lsdb_close(lsdb);
+            return NULL;
+        }
+
+        /* Copy the entire database into RAM */
+        backup = sqlite3_backup_init(
+            mem, "main",
+            lsdb->db, "main"
+        );
+        if (!backup) {
+            lsdb_errmsg(lsdb, "Failed copying database %s to RAM: %s\n",
+                fname, sqlite3_errmsg(mem));
+            sqlite3_close(mem);
+            lsdb_close(lsdb);
+            return NULL;
+        }
+
+        rc = sqlite3_backup_step(backup, -1);
+        if (rc != SQLITE_DONE) {
+            lsdb_errmsg(lsdb, "Failed copying database %s to RAM\n",
+                fname);
+            sqlite3_close(mem);
+            lsdb_close(lsdb);
+            return NULL;
+        }
+
+        finish_rc = sqlite3_backup_finish(backup);
+        if (finish_rc != SQLITE_OK) {
+            lsdb_errmsg(lsdb, "Failed copying database %s to RAM: %s\n",
+                fname, sqlite3_errmsg(mem));
+            sqlite3_close(mem);
+            lsdb_close(lsdb);
+            return NULL;
+        }
+
+        /* Disk connection is no longer needed; use the RAM copy from now on */
+        sqlite3_close(lsdb->db);
+        lsdb->db = mem;
     }
 
     rc = sqlite3_exec(lsdb->db, "PRAGMA foreign_keys = ON", NULL, NULL, &errmsg);

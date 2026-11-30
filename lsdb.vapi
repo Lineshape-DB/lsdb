@@ -1,7 +1,7 @@
 /*
  * This file is part of the LSDB library & utilities.
  *
- * Copyright (C) 2025 Weizmann Institute of Science
+ * Copyright (C) 2025,2026 Weizmann Institute of Science
  *
  * Author: Evgeny Stambulchik
  *
@@ -29,7 +29,8 @@ namespace LSDB {
     public enum Access {
         RO,
         RW,
-        INIT
+        INIT,
+        MEM
     }
 
     [Compact]
